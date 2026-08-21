@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Отметки намазов</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg: #f5f5f5;
+            --card: #ffffff;
+            --text: #1a1a1a;
+            --secondary: #8e8e93;
+            --accent: #007aff;
+            --gold: #ff9500;
+            --green: #34c759;
+            --border: #e5e5ea;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 16px;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            font-size: 22px;
+            font-weight: 600;
+        }
+        
+        .xp-bar {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+        
+        .xp-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--gold);
+        }
+        
+        .xp-label {
+            font-size: 13px;
+            color: var(--secondary);
+            margin-top: 2px;
+        }
+        
+        .tabs {
+            display: flex;
+            background: var(--card);
+            border-radius: 12px;
+            margin-bottom: 16px;
+            padding: 4px;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--secondary);
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .tab.active {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .content {
+            display: none;
+        }
+        
+        .content.active {
+            display: block;
+        }
+        
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .prayer-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .prayer-name {
+            font-size: 16px;
+            font-weight: 500;
+        }
+        
+        .mark-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            background: transparent;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--secondary);
+            transition: all 0.2s;
+        }
+        
+        .mark-btn.done {
+            background: var(--green);
+            border-color: var(--green);
+            color: white;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            text-align: center;
+            color: var(--accent);
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            color: var(--secondary);
+            text-align: center;
+            margin-top: 4px;
+        }
+        
+        .leader-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .leader-item:last-child {
+            border-bottom: none;
+        }
+        
+        .rank {
+            width: 32px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+        
+        .xp {
+            flex: 1;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        
+        .points {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--gold);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Отметки намазов</h1>
+    </div>
+    
+    <div class="xp-bar">
+        <div class="xp-value" id="xpValue">0 XP</div>
+        <div class="xp-label">Ваш опыт</div>
+    </div>
+    
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab('mark')">Отметки</button>
+        <button class="tab" onclick="switchTab('stats')">Статистика</button>
+        <button class="tab" onclick="switchTab('rating')">Рейтинг</button>
+    </div>
+    
+    <div class="content active" id="tab-mark">
+        <div id="prayersList"></div>
+    </div>
+    
+    <div class="content" id="tab-stats">
+        <div class="stats-grid">
+            <div class="card">
+                <div class="stat-value" id="statToday">0</div>
+                <div class="stat-label">За сегодня</div>
+            </div>
+            <div class="card">
+                <div class="stat-value" id="statTotal">0</div>
+                <div class="stat-label">Всего</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="content" id="tab-rating">
+        <div class="card" id="leaderboard">
+            Загрузка...
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+        
+        const userId = tg.initDataUnsafe?.user?.id || 'test';
+        
+        const prayerNames = {
+            'fajr': 'Фаджр',
+            'dhuhr': 'Зухр',
+            'asr': 'Аср',
+            'maghrib': 'Магриб',
+            'isha': 'Иша'
+        };
+        
+        const prayerKeys = Object.keys(prayerNames);
+        
+        // Хранилище в localStorage (на этом устройстве)
+        function getStats() {
+            const data = localStorage.getItem('prayerStats');
+            if (data) {
+                try {
+                    return JSON.parse(data);
+                } catch (e) {
+                    return { xp: 0, today: 0, total: 0, markedPrayers: {} };
+                }
+            }
+            return { xp: 0, today: 0, total: 0, markedPrayers: {} };
+        }
+        
+        function saveStats(stats) {
+            localStorage.setItem('prayerStats', JSON.stringify(stats));
+        }
+        
+        let stats = getStats();
+        
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+            document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+            document.getElementById('tab-' + tab).classList.add('active');
+            if (tab === 'rating') loadLeaderboard();
+        }
+        
+        function updateUI() {
+            document.getElementById('xpValue').textContent = stats.xp + ' XP';
+            document.getElementById('statToday').textContent = stats.today;
+            document.getElementById('statTotal').textContent = stats.total;
+        }
+        
+        function loadPrayers() {
+            const today = new Date().toDateString();
+            const marked = stats.markedPrayers?.[today] || [];
+            
+            let html = '';
+            prayerKeys.forEach(key => {
+                const isMarked = marked.includes(key);
+                html += `
+                    <div class="card">
+                        <div class="prayer-row">
+                            <span class="prayer-name">${prayerNames[key]}</span>
+                            <button class="mark-btn ${isMarked ? 'done' : ''}" onclick="toggleMark('${key}')">
+                                ${isMarked ? 'V' : ''}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('prayersList').innerHTML = html;
+        }
+        
+        function toggleMark(prayerKey) {
+            const today = new Date().toDateString();
+            
+            if (!stats.markedPrayers) stats.markedPrayers = {};
+            if (!stats.markedPrayers[today]) stats.markedPrayers[today] = [];
+            
+            if (stats.markedPrayers[today].includes(prayerKey)) {
+                // Снимаем отметку
+                stats.markedPrayers[today] = stats.markedPrayers[today].filter(k => k !== prayerKey);
+                stats.today = Math.max(0, stats.today - 1);
+                stats.total = Math.max(0, stats.total - 1);
+                stats.xp = Math.max(0, stats.xp - 10);
+            } else {
+                // Ставим отметку
+                stats.markedPrayers[today].push(prayerKey);
+                stats.today++;
+                stats.total++;
+                stats.xp += 10;
+            }
+            
+            saveStats(stats);
+            updateUI();
+            loadPrayers();
+        }
+        
+        function loadLeaderboard() {
+            // Локальный рейтинг (только на этом устройстве)
+            // Для глобального рейтинга нужен сервер
+            const leaderboard = [
+                { name: 'Вы', xp: stats.xp }
+            ];
+            
+            let html = '';
+            leaderboard.forEach((player, index) => {
+                html += `
+                    <div class="leader-item">
+                        <span class="rank">${index + 1}</span>
+                        <span class="xp">${player.name}</span>
+                        <span class="points">${player.xp} XP</span>
+                    </div>
+                `;
+            });
+            
+            html += '<div style="text-align:center; color:#8e8e93; margin-top:12px; font-size:13px;">Глобальный рейтинг появится позже</div>';
+            
+            document.getElementById('leaderboard').innerHTML = html;
+        }
+        
+        // Init
+        updateUI();
+        loadPrayers();
+    </script>
+</body>
+</html>
