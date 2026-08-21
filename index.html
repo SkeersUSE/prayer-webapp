@@ -7,14 +7,28 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
-            --bg: #f5f5f5;
-            --card: #ffffff;
+            --bg: #f5f5f7;
+            --card: rgba(255, 255, 255, 0.7);
+            --card-border: rgba(255, 255, 255, 0.4);
             --text: #1a1a1a;
             --secondary: #8e8e93;
             --accent: #007aff;
-            --gold: #ff9500;
             --green: #34c759;
-            --border: #e5e5ea;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            --blur: blur(20px);
+        }
+        
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0a0a0f;
+                --card: rgba(30, 30, 40, 0.6);
+                --card-border: rgba(255, 255, 255, 0.08);
+                --text: #ffffff;
+                --secondary: #98989f;
+                --accent: #0a84ff;
+                --green: #32d74b;
+                --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            }
         }
         
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -24,13 +38,20 @@
             background: var(--bg);
             color: var(--text);
             min-height: 100vh;
-            padding: 16px;
             -webkit-font-smoothing: antialiased;
+            padding-bottom: 20px;
+            transition: background 0.3s;
         }
         
         .header {
+            padding: 20px 16px;
             text-align: center;
-            margin-bottom: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: var(--bg);
+            backdrop-filter: var(--blur);
+            -webkit-backdrop-filter: var(--blur);
         }
         
         .header h1 {
@@ -38,32 +59,50 @@
             font-weight: 600;
         }
         
-        .xp-bar {
+        .glass-card {
             background: var(--card);
-            border-radius: 12px;
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
             padding: 16px;
-            margin-bottom: 16px;
+            margin: 12px 16px;
+            backdrop-filter: var(--blur);
+            -webkit-backdrop-filter: var(--blur);
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+        }
+        
+        .xp-section {
             text-align: center;
         }
         
         .xp-value {
-            font-size: 28px;
+            font-size: 32px;
             font-weight: 700;
-            color: var(--gold);
+            color: #007aff;
+            letter-spacing: -0.5px;
+        }
+        
+        @media (prefers-color-scheme: dark) {
+            .xp-value {
+                color: #0a84ff;
+            }
         }
         
         .xp-label {
             font-size: 13px;
             color: var(--secondary);
-            margin-top: 2px;
+            margin-top: 4px;
         }
         
         .tabs {
             display: flex;
             background: var(--card);
-            border-radius: 12px;
-            margin-bottom: 16px;
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            margin: 12px 16px;
             padding: 4px;
+            backdrop-filter: var(--blur);
+            -webkit-backdrop-filter: var(--blur);
         }
         
         .tab {
@@ -71,7 +110,7 @@
             padding: 10px;
             text-align: center;
             border: none;
-            border-radius: 8px;
+            border-radius: 10px;
             font-size: 14px;
             font-weight: 500;
             color: var(--secondary);
@@ -82,22 +121,97 @@
         
         .tab.active {
             background: var(--accent);
-            color: white;
+            color: #ffffff;
         }
         
         .content {
             display: none;
+            padding: 0 16px;
         }
         
         .content.active {
             display: block;
         }
         
-        .card {
+        .calendar-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        
+        .calendar-btn {
+            padding: 8px 14px;
             background: var(--card);
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 10px;
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            font-size: 14px;
+            color: var(--accent);
+            cursor: pointer;
+            backdrop-filter: var(--blur);
+            -webkit-backdrop-filter: var(--blur);
+        }
+        
+        .calendar-title {
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin-bottom: 16px;
+        }
+        
+        .calendar-day-name {
+            text-align: center;
+            font-size: 12px;
+            color: var(--secondary);
+            padding: 4px;
+            font-weight: 500;
+        }
+        
+        .calendar-day {
+            text-align: center;
+            padding: 10px 4px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .calendar-day:hover {
+            background: var(--card);
+        }
+        
+        .calendar-day.selected {
+            background: var(--accent);
+            color: #ffffff;
+            font-weight: 600;
+        }
+        
+        .calendar-day.other-month {
+            color: var(--secondary);
+            opacity: 0.4;
+        }
+        
+        .calendar-day.has-marks::after {
+            content: '';
+            position: absolute;
+            bottom: 3px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--green);
+        }
+        
+        .prayer-list {
+            margin-top: 16px;
         }
         
         .prayer-row {
@@ -115,7 +229,7 @@
             width: 36px;
             height: 36px;
             border-radius: 50%;
-            border: 2px solid var(--border);
+            border: 2px solid var(--card-border);
             background: transparent;
             cursor: pointer;
             font-size: 14px;
@@ -126,13 +240,13 @@
         .mark-btn.done {
             background: var(--green);
             border-color: var(--green);
-            color: white;
+            color: #ffffff;
         }
         
         .stats-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 10px;
+            gap: 12px;
         }
         
         .stat-value {
@@ -149,34 +263,11 @@
             margin-top: 4px;
         }
         
-        .leader-item {
-            display: flex;
-            align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid var(--border);
-        }
-        
-        .leader-item:last-child {
-            border-bottom: none;
-        }
-        
-        .rank {
-            width: 32px;
-            font-size: 14px;
-            font-weight: 600;
+        .date-info {
+            text-align: center;
             color: var(--secondary);
-        }
-        
-        .xp {
-            flex: 1;
-            font-size: 15px;
-            font-weight: 500;
-        }
-        
-        .points {
-            font-size: 15px;
-            font-weight: 600;
-            color: var(--gold);
+            font-size: 13px;
+            margin-bottom: 8px;
         }
     </style>
 </head>
@@ -185,7 +276,7 @@
         <h1>Отметки намазов</h1>
     </div>
     
-    <div class="xp-bar">
+    <div class="glass-card xp-section">
         <div class="xp-value" id="xpValue">0 XP</div>
         <div class="xp-label">Ваш опыт</div>
     </div>
@@ -193,29 +284,38 @@
     <div class="tabs">
         <button class="tab active" onclick="switchTab('mark')">Отметки</button>
         <button class="tab" onclick="switchTab('stats')">Статистика</button>
-        <button class="tab" onclick="switchTab('rating')">Рейтинг</button>
     </div>
     
     <div class="content active" id="tab-mark">
-        <div id="prayersList"></div>
+        <div class="calendar-nav">
+            <button class="calendar-btn" onclick="changeMonth(-1)">Назад</button>
+            <span class="calendar-title" id="calendarTitle"></span>
+            <button class="calendar-btn" onclick="changeMonth(1)">Вперёд</button>
+        </div>
+        
+        <div class="calendar-grid" id="calendarGrid"></div>
+        
+        <div class="date-info" id="selectedDateInfo"></div>
+        
+        <div class="prayer-list" id="prayersList"></div>
     </div>
     
     <div class="content" id="tab-stats">
         <div class="stats-grid">
-            <div class="card">
+            <div class="glass-card">
                 <div class="stat-value" id="statToday">0</div>
                 <div class="stat-label">За сегодня</div>
             </div>
-            <div class="card">
+            <div class="glass-card">
                 <div class="stat-value" id="statTotal">0</div>
                 <div class="stat-label">Всего</div>
             </div>
         </div>
-    </div>
-    
-    <div class="content" id="tab-rating">
-        <div class="card" id="leaderboard">
-            Загрузка...
+        
+        <div class="glass-card" style="text-align:center;">
+            <div style="font-size:15px; font-weight:600; margin-bottom:8px;">Текущая серия</div>
+            <div class="stat-value" id="statStreak" style="color: var(--green);">0</div>
+            <div class="stat-label">дней подряд</div>
         </div>
     </div>
 
@@ -236,9 +336,11 @@
         
         const prayerKeys = Object.keys(prayerNames);
         
-        // Хранилище в localStorage (на этом устройстве)
+        let currentMonth = new Date();
+        let selectedDate = new Date();
+        
         function getStats() {
-            const data = localStorage.getItem('prayerStats');
+            const data = localStorage.getItem('prayerStats_' + userId);
             if (data) {
                 try {
                     return JSON.parse(data);
@@ -250,7 +352,7 @@
         }
         
         function saveStats(stats) {
-            localStorage.setItem('prayerStats', JSON.stringify(stats));
+            localStorage.setItem('prayerStats_' + userId, JSON.stringify(stats));
         }
         
         let stats = getStats();
@@ -260,27 +362,108 @@
             document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
             document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
             document.getElementById('tab-' + tab).classList.add('active');
-            if (tab === 'rating') loadLeaderboard();
+            if (tab === 'stats') updateStatsUI();
         }
         
-        function updateUI() {
-            document.getElementById('xpValue').textContent = stats.xp + ' XP';
+        function changeMonth(delta) {
+            currentMonth.setMonth(currentMonth.getMonth() + delta);
+            renderCalendar();
+        }
+        
+        function renderCalendar() {
+            const year = currentMonth.getFullYear();
+            const month = currentMonth.getMonth();
+            
+            document.getElementById('calendarTitle').textContent = 
+                currentMonth.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+            
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const startDayOfWeek = (firstDay.getDay() + 6) % 7;
+            
+            let html = '';
+            
+            const dayNames = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+            dayNames.forEach(day => {
+                html += `<div class="calendar-day-name">${day}</div>`;
+            });
+            
+            for (let i = 0; i < startDayOfWeek; i++) {
+                html += '<div class="calendar-day other-month"></div>';
+            }
+            
+            const today = new Date();
+            
+            for (let day = 1; day <= lastDay.getDate(); day++) {
+                const date = new Date(year, month, day);
+                const dateStr = date.toDateString();
+                const isSelected = date.toDateString() === selectedDate.toDateString();
+                const hasMarks = stats.markedPrayers?.[dateStr]?.length > 0;
+                const isToday = date.toDateString() === today.toDateString();
+                
+                html += `
+                    <div class="calendar-day ${isSelected ? 'selected' : ''} ${hasMarks ? 'has-marks' : ''}" 
+                         onclick="selectDate(${year}, ${month}, ${day})"
+                         style="${isToday ? 'font-weight:700;' : ''}">
+                        ${day}
+                    </div>
+                `;
+            }
+            
+            document.getElementById('calendarGrid').innerHTML = html;
+        }
+        
+        function selectDate(year, month, day) {
+            selectedDate = new Date(year, month, day);
+            renderCalendar();
+            updateSelectedDateInfo();
+            loadPrayers();
+        }
+        
+        function updateSelectedDateInfo() {
+            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+            document.getElementById('selectedDateInfo').textContent = 
+                selectedDate.toLocaleDateString('ru-RU', options);
+        }
+        
+        function updateStatsUI() {
             document.getElementById('statToday').textContent = stats.today;
             document.getElementById('statTotal').textContent = stats.total;
+            
+            // Подсчёт серии
+            let streak = 0;
+            const today = new Date();
+            const todayStr = today.toDateString();
+            
+            if (stats.markedPrayers?.[todayStr]?.length === 5) {
+                streak = 1;
+                let checkDate = new Date(today);
+                while (true) {
+                    checkDate.setDate(checkDate.getDate() - 1);
+                    const checkStr = checkDate.toDateString();
+                    if (stats.markedPrayers?.[checkStr]?.length === 5) {
+                        streak++;
+                    } else {
+                        break;
+                    }
+                }
+            }
+            
+            document.getElementById('statStreak').textContent = streak;
         }
         
         function loadPrayers() {
-            const today = new Date().toDateString();
-            const marked = stats.markedPrayers?.[today] || [];
+            const dateStr = selectedDate.toDateString();
+            const marked = stats.markedPrayers?.[dateStr] || [];
             
             let html = '';
             prayerKeys.forEach(key => {
                 const isMarked = marked.includes(key);
                 html += `
-                    <div class="card">
+                    <div class="glass-card">
                         <div class="prayer-row">
                             <span class="prayer-name">${prayerNames[key]}</span>
-                            <button class="mark-btn ${isMarked ? 'done' : ''}" onclick="toggleMark('${key}')">
+                            <button class="mark-btn ${isMarked ? 'done' : ''}" onclick="toggleMark('${key}', '${dateStr}')">
                                 ${isMarked ? 'V' : ''}
                             </button>
                         </div>
@@ -291,57 +474,45 @@
             document.getElementById('prayersList').innerHTML = html;
         }
         
-        function toggleMark(prayerKey) {
-            const today = new Date().toDateString();
-            
+        function toggleMark(prayerKey, dateStr) {
             if (!stats.markedPrayers) stats.markedPrayers = {};
-            if (!stats.markedPrayers[today]) stats.markedPrayers[today] = [];
+            if (!stats.markedPrayers[dateStr]) stats.markedPrayers[dateStr] = [];
             
-            if (stats.markedPrayers[today].includes(prayerKey)) {
-                // Снимаем отметку
-                stats.markedPrayers[today] = stats.markedPrayers[today].filter(k => k !== prayerKey);
-                stats.today = Math.max(0, stats.today - 1);
+            if (stats.markedPrayers[dateStr].includes(prayerKey)) {
+                stats.markedPrayers[dateStr] = stats.markedPrayers[dateStr].filter(k => k !== prayerKey);
                 stats.total = Math.max(0, stats.total - 1);
                 stats.xp = Math.max(0, stats.xp - 10);
+                
+                if (dateStr === new Date().toDateString()) {
+                    stats.today = Math.max(0, stats.today - 1);
+                }
             } else {
-                // Ставим отметку
-                stats.markedPrayers[today].push(prayerKey);
-                stats.today++;
+                stats.markedPrayers[dateStr].push(prayerKey);
                 stats.total++;
                 stats.xp += 10;
+                
+                if (dateStr === new Date().toDateString()) {
+                    stats.today++;
+                }
             }
             
             saveStats(stats);
-            updateUI();
+            updateXP();
+            renderCalendar();
             loadPrayers();
+            updateStatsUI();
         }
         
-        function loadLeaderboard() {
-            // Локальный рейтинг (только на этом устройстве)
-            // Для глобального рейтинга нужен сервер
-            const leaderboard = [
-                { name: 'Вы', xp: stats.xp }
-            ];
-            
-            let html = '';
-            leaderboard.forEach((player, index) => {
-                html += `
-                    <div class="leader-item">
-                        <span class="rank">${index + 1}</span>
-                        <span class="xp">${player.name}</span>
-                        <span class="points">${player.xp} XP</span>
-                    </div>
-                `;
-            });
-            
-            html += '<div style="text-align:center; color:#8e8e93; margin-top:12px; font-size:13px;">Глобальный рейтинг появится позже</div>';
-            
-            document.getElementById('leaderboard').innerHTML = html;
+        function updateXP() {
+            document.getElementById('xpValue').textContent = stats.xp + ' XP';
         }
         
         // Init
-        updateUI();
+        updateXP();
+        renderCalendar();
+        updateSelectedDateInfo();
         loadPrayers();
+        updateStatsUI();
     </script>
 </body>
 </html>
